@@ -44,4 +44,23 @@
 
 #### Database 
 - For cheap development, Supabase will be utilised to store the user information in the database. However, bigger databases can be chosen in the future to scale horizontally and vertically as well.
+
+## 2. Location Service
+#### Data Types Required
+- UserLocation: Lat,Lng
+
+#### API Endpoints needed
+- POST /location endpoint
+    - Calls the Google Maps API endpoint and returns a list of food places regarding that area and associated information.
+    - Should return
+    - Edge cases
+        - If lat lng is empty, there will be a error 400
+
+#### Framework used for location service
+- Since it is just a simple API call, a small server like a FastAPI endpoint would work.
+
+#### Integration Testing and Unit Testing
+- Test on successful lat lng, and empty lat lng.
+
+
 ---

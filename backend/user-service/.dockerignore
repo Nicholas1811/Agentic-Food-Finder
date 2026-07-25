@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+
+node_modules
+dist
+coverage
+.nyc_output
+*.log
+*.tsbuildinfo
+
+tests
+tsconfig.test.json
+skills-lock.json
+src/generated/prisma

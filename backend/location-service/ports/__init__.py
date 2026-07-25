@@ -1,0 +1,1 @@
+"""Location service dependency ports."""

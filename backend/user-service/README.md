@@ -26,6 +26,7 @@ compatibility.
 ## Useful commands
 
 ```bash
+npm test
 npm run typecheck
 npm run build
 npm start
@@ -52,9 +53,10 @@ src/
 └── index.ts         process startup and graceful shutdown
 ```
 
-The Prisma schema and config are present, but the runtime does not require a
-database yet. Add your models to `prisma/schema.prisma`, generate the client,
-and connect it from the repository layer when ready.
+The runtime uses Prisma through the PostgreSQL driver adapter. Set
+`DATABASE_URL` for application queries and `DIRECT_URL` for Prisma CLI schema
+operations. For an existing database, use `npx prisma db pull` before creating
+new migrations.
 
 ## Versioning
 
