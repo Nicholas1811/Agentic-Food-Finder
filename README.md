@@ -11,7 +11,7 @@ experience.
 | Component | Technology | Status |
 | --- | --- | --- |
 | User service | Express, TypeScript, Prisma, PostgreSQL | Implemented |
-| Location service | FastAPI, Pydantic, Google Places API | Implemented |
+| Location service | FastAPI, Pydantic, Google Maps Python SDK | Implemented |
 | Frontend | Not selected | Planned |
 | Food listing AI service | Redis, MongoDB | Planned |
 | AI agent service | LLM and web-search integrations | Planned |
@@ -46,7 +46,7 @@ food-finder/
 - npm
 - Python 3.12 or newer
 - A PostgreSQL-compatible database, such as Supabase
-- A Google Cloud API key with Places API (New) enabled
+- A Google Cloud API key with the Places API enabled
 
 ## User service
 
@@ -150,24 +150,17 @@ Required and optional environment variables:
 ```dotenv
 GOOGLE_MAPS_API_KEY=replace-with-your-api-key
 GOOGLE_PLACES_RADIUS_METERS=1500
-GOOGLE_PLACES_MAX_RESULTS=10
 GOOGLE_PLACES_TIMEOUT_SECONDS=10
 ```
 
-The service reads these values from the process environment. For a local shell:
-
-```bash
-set -a
-source .env
-set +a
-```
+The service loads these values from `.env` or the process environment.
 
 ### Run locally
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn main:app --reload --port 3002
 ```
 
@@ -175,7 +168,7 @@ uvicorn main:app --reload --port 3002
 
 | Method | Path | Description | Success |
 | --- | --- | --- | --- |
-| POST | `/location` | Find nearby restaurants, cafes, and bakeries | `200` |
+| POST | `/location` | Find nearby food places | `200` |
 | GET | `/health` | Service health | `200` |
 
 Example request:
@@ -190,33 +183,31 @@ Example response:
 
 ```json
 {
-  "places": [
+  "html_attributions": [],
+  "results": [
     {
-      "id": "place-id",
-      "display_name": "Example Restaurant",
-      "formatted_address": "Singapore",
-      "location": {
-        "lat": 1.3521,
-        "lng": 103.8198
+      "name": "Example Restaurant",
+      "place_id": "place-id",
+      "geometry": {
+        "location": {
+          "lat": 1.3521,
+          "lng": 103.8198
+        }
       },
-      "rating": 4.5,
-      "user_rating_count": 42,
-      "price_level": "PRICE_LEVEL_MODERATE",
-      "primary_type": "restaurant",
-      "google_maps_uri": "https://maps.google.com/...",
-      "website_uri": "https://example.com"
+      "rating": 4.5
     }
-  ]
+  ],
+  "status": "OK"
 }
 ```
 
 Latitude must be between `-90` and `90`; longitude must be between `-180` and
 `180`. Missing, non-numeric, non-finite, or out-of-range coordinates return
-`400`. Upstream Google Places failures return `502`.
+`400`. Google Maps SDK failures return `500` with a custom error response.
 
-The implementation targets the
-[Google Places Nearby Search (New)](https://developers.google.com/maps/documentation/places/web-service/nearby-search)
-endpoint.
+The service uses the official
+[Google Maps Services Python client](https://googlemaps.github.io/google-maps-services-python/docs/)
+and its `places_nearby` method.
 
 ### Test
 
@@ -224,14 +215,15 @@ endpoint.
 python3 -m unittest discover -s tests -v
 ```
 
-Tests use fake application services and HTTP transports, so they do not call
-Google Places or incur API charges.
+Unit tests mock the Google SDK. HTTP integration tests use HTTPX and
+`AsyncMock`, so they do not call Google Maps or incur API charges.
 
 ## Documentation
 
 - [Product requirements](docs/product-requirements.md)
 - [High-level design](docs/high-level-design.md)
 - [Low-level design](docs/low-level-design.md)
+- [Location service dependency injection guide](docs/location-service-di-guide.md)
 - [Business documentation](docs/business-documentation.md)
 
 ## Security

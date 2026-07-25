@@ -1,31 +1,19 @@
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 
-from api.error_handlers import register_error_handlers
-from api.routes import FindFoodPlacesUseCase, create_location_router
+from controllers.location_controller import LocationController
+from exceptions.error_handlers import register_error_handlers
+from services.location_service import LocationService
 
-## Initialising the FastAPI App and registering routes and event handlers. 
-def create_app(
-    location_service: FindFoodPlacesUseCase,
-    *,
-    http_client: object | None = None,
-) -> FastAPI:
-    @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        yield
 
-        close = getattr(http_client, "aclose", None)
-        if close is not None:
-            await close()
+def create_app(location_service: LocationService) -> FastAPI:
+    """Create the HTTP application with an injected location service."""
 
     app = FastAPI(
         title="Food Finder Location Service",
         version="1.0.0",
-        lifespan=lifespan,
     )
-    app.include_router(create_location_router(location_service))
+    location_controller = LocationController(location_service)
+    app.include_router(location_controller.router)
     register_error_handlers(app)
 
     @app.get("/health")

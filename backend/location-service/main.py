@@ -1,19 +1,24 @@
-import httpx
+import googlemaps
+from fastapi import FastAPI
 
 from app import create_app
-from application.location_service import LocationService
 from config import Settings
-from infrastructure.google_places import GooglePlacesProvider
+from services.location_service import LocationService
 
-# Dependency Injection from GooglePlacesProvider. GooglePlacesProvider is injected. Entry point of the application. 
-settings = Settings.from_environment()
-http_client = httpx.AsyncClient(timeout=settings.request_timeout_seconds)
-places_provider = GooglePlacesProvider(
-    api_key=settings.google_maps_api_key,
-    http_client=http_client,
-    radius_meters=settings.search_radius_meters,
-    max_results=settings.max_results,
-)
-location_service = LocationService(places_provider)
 
-app = create_app(location_service, http_client=http_client)
+def build_app() -> FastAPI:
+    """Compose production dependencies in one place."""
+
+    settings = Settings.from_environment()
+    google_maps_client = googlemaps.Client(
+        key=settings.google_maps_api_key,
+        timeout=settings.request_timeout_seconds,
+    )
+    location_service = LocationService(
+        google_maps_client,
+        search_radius_meters=settings.search_radius_meters,
+    )
+    return create_app(location_service)
+
+
+app = build_app()

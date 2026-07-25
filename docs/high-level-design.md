@@ -4,7 +4,7 @@
 ## 1. Microservice Specifications
 
 ### 1.0 Overall System Architecture
-![alt text](image.png)
+![alt text](image-1.png)
 
 ### 1.1 Authentication & User Service
 * **Role:** Manages user identity, JWT generation/validation, session security, saved favorite places, and dietary preferences.
